@@ -1,23 +1,3 @@
-<!--
-Sync Impact Report
-Version change: unversioned scaffold → 1.0.0 (initial adoption, ratified 2026-11-28).
-Principles added: I. Ports and adapters; II. Declarative test contracts;
-III. Deterministic execution; IV. Security and privacy; V. Test-first quality gates;
-VI. CLI and reporting; VII. Open-source contracts and documentation.
-Changes from the reviewed proposal: II clarifies syntax balance and grammar ownership,
-IV assigns screenshot protection design to the feature specification and plan, and
-V requires aggregate and per-module coverage gates and documented exclusions.
-Principles renamed or removed: none.
-Sections added: V1 Scope, Development Workflow, and Governance.
-Sections removed: none.
-Synchronization: the spec template supports independently testable stories and acceptance
-scenarios. The plan template has a Constitution Check. The tasks template makes test
-tasks conditional on the feature specification. Each specification must request the tests
-required by Principle V. No template edits are needed.
-Outstanding constitutional decisions: none.
-Remove this review comment before committing the ratified constitution.
--->
-
 # Generic UI Testing Framework Constitution
 
 ## Core Principles
