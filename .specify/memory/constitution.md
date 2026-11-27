@@ -1,15 +1,20 @@
 <!--
 Sync Impact Report
-Version change: unversioned scaffold → 1.0.0 (proposed initial adoption).
+Version change: unversioned scaffold → 1.0.0 (initial adoption, ratified 2026-11-28).
 Principles added: I. Ports and adapters; II. Declarative test contracts;
 III. Deterministic execution; IV. Security and privacy; V. Test-first quality gates;
 VI. CLI and reporting; VII. Open-source contracts and documentation.
-Modified or removed project principles: none. The previous file was an unfilled scaffold.
+Changes from the reviewed proposal: II clarifies syntax balance and grammar ownership,
+IV assigns screenshot protection design to the feature specification and plan, and
+V requires aggregate and per-module coverage gates and documented exclusions.
+Principles renamed or removed: none.
 Sections added: V1 Scope, Development Workflow, and Governance.
-Synchronization: the plan template has a Constitution Check. The tasks template makes test
+Sections removed: none.
+Synchronization: the spec template supports independently testable stories and acceptance
+scenarios. The plan template has a Constitution Check. The tasks template makes test
 tasks conditional on the feature specification. Each specification must request the tests
 required by Principle V. No template edits are needed.
-Deferred: TODO(RATIFICATION_DATE) awaits explicit maintainer approval.
+Outstanding constitutional decisions: none.
 Remove this review comment before committing the ratified constitution.
 -->
 
@@ -37,8 +42,10 @@ MUST be possible without editing the central execution algorithm.
 ### II. Declarative test contracts
 
 Functional testers and QA engineers MUST be able to author, maintain and run scenarios
-without writing Java or Selenium code. YAML MUST be the only V1 DSL format. Syntax SHOULD
-keep common scenarios concise. Each accepted definition MUST have a single interpretation.
+without writing Java or Selenium code. YAML MUST be the only V1 DSL format. The syntax
+MUST balance conciseness and explicitness so common scenarios are brief and each accepted
+definition has a single interpretation. Feature specifications MUST define the detailed
+YAML grammar and instruction contracts.
 
 - Definitions MUST support suites, scenarios, steps and ordered instructions. Execution
   results MUST be represented independently of test definitions.
@@ -78,6 +85,8 @@ Security and privacy controls MUST apply from the first increment. V1 MUST retri
 through environment variables. Logs and reports MUST never disclose sensitive values in
 clear text, including through diagnostics. Failure screenshots MUST protect sensitive data.
 If protection cannot be ensured, the framework MUST omit the unsafe image.
+The relevant feature specification and implementation plan MUST define the protection
+mechanism.
 
 YAML parsing MUST accept only safe data constructs and MUST prevent arbitrary Java
 deserialization. File paths MUST be validated, and includes MUST be restricted to authorized
@@ -93,7 +102,12 @@ Arrange, Act, Assert and SHOULD use descriptive BDD-style method names so failur
 identify the affected behavior.
 
 Mandatory gates MUST apply from the Walking Skeleton onward. JaCoCo MUST enforce at least
-90% line coverage for production code. Each exclusion MUST have an explicit justification.
+90% line coverage across the entire production codebase and at least 90% line coverage
+individually for each Maven module containing production code. Every coverage exclusion
+MUST be explicitly documented and justified. Generated code MAY be excluded when
+appropriate, subject to the same requirement. Contributors MUST NOT weaken quality gates
+to make a build pass.
+
 ArchUnit tests MUST enforce the architectural boundaries in Principle I. Each increment
 MUST include the applicable unit, integration, contract, schema, security and end-to-end
 tests. Selenium tests MUST use a deterministic local web application as their fixture.
@@ -161,4 +175,4 @@ PATCH for clarifications that preserve meaning. On approval, maintainers MUST re
 version and dates, review affected specifications and guidance for consistency, and
 identify any migration work. The original ratification date MUST be retained on amendment.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): pending maintainer approval | **Last Amended**: 2026-11-28
+**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
