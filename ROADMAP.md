@@ -38,7 +38,8 @@ local application using an executable JAR and see whether the expected URL was r
 **Scope.** Establish Java 21 LTS, a Maven multi-module foundation, modular non-web Spring
 Boot assembly, pragmatic hexagonal boundaries and a minimal Picocli entry point. Parse a
 small YAML subset with JSON Schema and semantic checks for the supported path. Use Chrome
-WebDriver in an isolated session for navigation, input, click and a basic URL assertion.
+WebDriver in an isolated session, headless by default, for navigation, input, click and
+a basic URL assertion.
 
 **Dependencies.** The ratified constitution and reviewed 001 feature artifacts. This is
 the first product increment.
@@ -47,7 +48,8 @@ the first product increment.
 example, a minimal execution result and documented process exit behavior. Include the
 quality and security gates above.
 
-**Acceptance.** Run the JAR against the fixture and observe a pass. Change the expected
+**Acceptance.** Run the JAR against the fixture without a graphical desktop and observe a
+pass. Change the expected
 URL and observe an assertion failure and unsuccessful process exit. An invalid instruction
 is rejected before Chrome opens. A technical error is distinguishable from a failed
 assertion. Browser resources are released after success, failure and technical error.
@@ -82,8 +84,8 @@ they introduce new instructions, references or configuration.
 **Objective and user value.** Let testers express common browser workflows in the same
 YAML across Chrome, Firefox and Edge.
 
-**Scope.** Add Firefox and Edge, headless execution, navigation, element, form, keyboard
-and mouse interactions, plus window, frame and alert handling.
+**Scope.** Add Firefox and Edge, extend headless execution to both, and expand navigation,
+element, form, keyboard and mouse interactions, plus window, frame and alert handling.
 
 **Dependencies.** 001 supplies browser lifecycle management and the fixture. 002 supplies
 instruction contracts and validation.
