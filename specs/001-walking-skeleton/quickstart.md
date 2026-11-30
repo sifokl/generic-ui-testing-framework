@@ -40,14 +40,17 @@ java -jar uitest-cli/target/uitest-runner-exec.jar run examples/login.yaml
 
 Expect `PASSED` and exit 0. The fixture accepts one submission and the runner reaches `/me`. The scenario opens the login page, fills the identity and password fields, submits, and observes the URL. It uses synthetic fixture inputs.
 
+Keep suite, scenario and step IDs and names free of secrets and sensitive information. The CLI displays these public labels in applicable diagnostics with terminal controls escaped. Use ordinary YAML quoting and escaping for input strings. Selenium receives the parsed string directly for nonempty input and may interpret certain characters as keyboard commands. Feature 001 rejects explicit YAML tags, including standard tags such as `!!str`. See the [authoring contract](contracts/authoring.md).
+
 For each remaining case, make a fresh copy of the example, edit only the indicated field and pass that copy as the sole argument to `run`. Check the status immediately after each run with `echo $?` in a POSIX shell or `$LASTEXITCODE` in PowerShell.
 
 | Edit to the copy | Expected evidence |
 | --- | --- |
-| Set the final assertion's `expected` to `"http://localhost:8080/wrong"` (use the actual demo port). | Exit 1 after the assertion window. The diagnostic identifies the suite, scenario, step and instruction position and gives safe expected and observed URL displays. |
+| Set the final assertion's `expected` to `"http://localhost:8080/wrong"` (use the actual demo port). | Exit 1 after the assertion window. The diagnostic shows the suite, scenario and step IDs and names, the instruction position and safe expected and observed URL displays. |
 | Change the final assertion operator from `EQ` to `NE`. | Exit 2 with the file and affected field. The automated test verifies zero factory calls. The demo fixture should see no new submission. |
+| Add `!!str` before the quoted value of the first `input` instruction. | Exit 2 with the reason that explicit YAML tags are unsupported and the source position. The automated test verifies zero factory calls. |
 | Change the first input locator ID from `email` to `missing-email`. | Exit 3 with a missing-target diagnostic at the first input after the readiness window. The fixture sees no submission. |
 
-Run the passing example again without restarting the fixture. The new browser should start signed out and submit once. The automated run also verifies that the preceding runs left no owned browser resources. The [acceptance matrix](verification.md#acceptance-matrix) covers delayed destination/readiness, duplicate IDs, navigation timeout, partial startup and uncertain dispatch.
+Run the passing example again without restarting the fixture. The new browser should start signed out and submit once. The automated run also verifies that the preceding runs left no owned browser resources. The [acceptance matrix](verification.md#acceptance-matrix) covers delayed destination/readiness, duplicate IDs, navigation timeout, partial startup, uncertain click outcomes and confirmed pre-click refusals.
 
 If the fixture does not start, check the selected port and JDK. If the runner reports browser startup failure, verify that Chrome and ChromeDriver are installed, compatible and executable by the current account. A Chrome download or fixture on a public site is unnecessary. Consult the [exit-code contract](contracts/cli.md) for diagnostic categories.

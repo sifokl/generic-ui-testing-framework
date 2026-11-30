@@ -63,10 +63,23 @@ assertion failures from technical execution errors and MUST surface fatal techni
 
 Security and privacy controls MUST apply from the first increment. V1 MUST retrieve secrets
 through environment variables. Logs and reports MUST never disclose sensitive values in
-clear text, including through diagnostics. Failure screenshots MUST protect sensitive data.
+clear text, including through diagnostics, subject only to the public metadata exception
+below. Existing protections for input values, passwords, credentials, tokens, secret
+variables, raw DOM contents and other sensitive runtime data MUST continue to apply.
+Failure screenshots MUST protect sensitive data.
 If protection cannot be ensured, the framework MUST omit the unsafe image.
 The relevant feature specification and implementation plan MUST define the protection
 mechanism.
+
+Suite, scenario and step IDs and names are public author-supplied metadata intended for
+display in execution diagnostics and reports. The framework MAY display these fields
+without automatic secret detection, anonymization, masking or classification. Test authors
+MUST keep passwords, credentials, tokens, personal information and other sensitive values
+out of these fields. The framework MUST escape terminal control characters when displaying
+these fields in a terminal. For malformed documents where metadata cannot be reliably
+extracted, the framework MAY use safe structural references and source positions. This
+exception to the sensitive-value disclosure prohibition applies only to these IDs and
+names. It MUST NOT extend to arbitrary YAML fields, execution values or runtime data.
 
 YAML parsing MUST accept only safe data constructs and MUST prevent arbitrary Java
 deserialization. File paths MUST be validated, and includes MUST be restricted to authorized
@@ -155,4 +168,4 @@ PATCH for clarifications that preserve meaning. On approval, maintainers MUST re
 version and dates, review affected specifications and guidance for consistency, and
 identify any migration work. The original ratification date MUST be retained on amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 2.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-30
