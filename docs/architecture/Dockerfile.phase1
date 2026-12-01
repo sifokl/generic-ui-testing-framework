@@ -1,0 +1,24 @@
+FROM eclipse-temurin:21-jdk-noble@sha256:39ca48f8429d4af13940f276dfd354a9e9a47e967d31b144b53aca37a3c12db5
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl unzip fonts-liberation libasound2t64 libatk-bridge2.0-0t64 \
+    libatk1.0-0t64 libcups2t64 libdrm2 libgbm1 libglib2.0-0t64 libgtk-3-0t64 \
+    libnss3 libxcomposite1 libxdamage1 libxfixes3 libxkbcommon0 libxrandr2 \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG CFT_VERSION=158.0.8127.88
+WORKDIR /opt/cft
+RUN for part in chrome chromedriver; do \
+      curl -fsSLO "https://storage.googleapis.com/chrome-for-testing-public/${CFT_VERSION}/linux64/${part}-linux64.zip" || exit 1; \
+    done \
+    && echo '59e3b43f8b3aaa292238fbdcfb36a93127debd53e212510dcdc2cc8812b4b57e  chrome-linux64.zip' | sha256sum -c - \
+    && echo 'afabc2d0f866af4d9e209389f930ce34b5f2d365fb1b6c83874845cc123b0e2e  chromedriver-linux64.zip' | sha256sum -c - \
+    && unzip -q chrome-linux64.zip && unzip -q chromedriver-linux64.zip \
+    && rm chrome-linux64.zip chromedriver-linux64.zip \
+    && chown root:root chrome-linux64/chrome_sandbox && chmod 4755 chrome-linux64/chrome_sandbox
+
+ENV UITEST_CHROME_BINARY=/opt/cft/chrome-linux64/chrome \
+    UITEST_CHROMEDRIVER=/opt/cft/chromedriver-linux64/chromedriver \
+    CHROME_DEVEL_SANDBOX=/opt/cft/chrome-linux64/chrome_sandbox
+USER ubuntu
+WORKDIR /home/ubuntu
