@@ -54,6 +54,32 @@
   <build>
     <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+        <executions>
+          <execution>
+            <id>packaged-runner-and-agent</id>
+            <phase>pre-integration-test</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/packaged</outputDirectory>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.uitest</groupId><artifactId>uitest-cli</artifactId>
+                  <version>${project.version}</version><classifier>exec</classifier>
+                  <destFileName>runner.jar</destFileName><overWrite>true</overWrite>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.jacoco</groupId><artifactId>org.jacoco.agent</artifactId>
+                  <version>0.8.16</version><classifier>runtime</classifier><destFileName>agent.jar</destFileName>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <artifactId>maven-failsafe-plugin</artifactId>
         <configuration><failIfNoTests>true</failIfNoTests></configuration>
         <executions>

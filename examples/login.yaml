@@ -1,0 +1,44 @@
+version: "0.1"
+
+suite:
+  id: authentication
+  name: Authentication tests
+
+  scenarios:
+    - id: login-success
+      name: Successful login
+
+      steps:
+        - id: open-login
+          name: Open login page
+
+          instructions:
+            - navigate:
+                url: "http://localhost:8080/login"
+
+        - id: authenticate
+          name: Enter credentials and submit
+
+          instructions:
+            - input:
+                locator:
+                  id: email
+                value: "tester@example.com"
+
+            - input:
+                locator:
+                  id: password
+                value: "fixture-password"
+
+            - click:
+                locator:
+                  id: btn_signin
+
+        - id: verify-login
+          name: Verify successful authentication
+
+          instructions:
+            - assert:
+                type: URL
+                operator: EQ
+                expected: "http://localhost:8080/me"

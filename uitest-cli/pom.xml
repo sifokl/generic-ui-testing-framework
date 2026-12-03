@@ -54,7 +54,17 @@
     </dependency>
   </dependencies>
   <build>
+    <finalName>uitest-runner</finalName>
     <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <classifier>exec</classifier>
+          <mainClass>org.uitest.bootstrap.Launcher</mainClass>
+        </configuration>
+        <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
+      </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration><failIfNoTests>true</failIfNoTests></configuration>
