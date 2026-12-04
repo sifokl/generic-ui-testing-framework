@@ -48,6 +48,10 @@ final class PackagedRunner {
         }
     }
 
+    static Result runWithoutBrowser(Path file) throws Exception {
+        return run(file, null);
+    }
+
     static Result run(Path file, ChromeCommandTrace trace) throws Exception {
         Path artifacts = Path.of("target/packaged").toAbsolutePath();
         Path directory =
@@ -73,7 +77,12 @@ final class PackagedRunner {
                         "run",
                         file.toAbsolutePath().toString());
         builder.directory(file.toAbsolutePath().getParent().toFile());
-        trace.configure(builder);
+        if (trace == null) {
+            builder.environment().remove("UITEST_CHROME_BINARY");
+            builder.environment().remove("UITEST_CHROMEDRIVER");
+        } else {
+            trace.configure(builder);
+        }
         var child = builder.start();
         var owned = new LinkedHashMap<ProcessHandle, ObservedProcess>();
         try (var readers = Executors.newVirtualThreadPerTaskExecutor()) {

@@ -13,7 +13,8 @@ public final class DiagnosticRenderer {
             var line = new StringBuilder("category=").append(d.category());
             var c = d.context();
             if (c.selectedFile()) line.append(" file=selected-file");
-            if (c.location() != null) line.append(" location=").append(c.location());
+            if (c.location() != null)
+                line.append(" location=").append(c.location().isEmpty() ? "$" : c.location());
             if (c.position() != null)
                 line.append(" line=")
                         .append(c.position().line())

@@ -1,0 +1,14 @@
+!!str version: "0.1"
+---
+version: !!str "0.1"
+---
+scenarios: !!seq [one]
+---
+suite: !!map {id: public}
+---
+? !!seq [one]
+: value
+---
+version: !private-token "0.1"
+---
+version: !!java/object "private-token"

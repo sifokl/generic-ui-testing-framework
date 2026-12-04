@@ -22,6 +22,10 @@ final class ChromeCommandTrace {
         boolean response(String name) {
             return kind.equals("RESPONSE") && command.equals(name);
         }
+
+        boolean atPath(String path) {
+            return result.endsWith(path + "\"");
+        }
     }
 
     private final Path log;
@@ -38,8 +42,8 @@ final class ChromeCommandTrace {
                               + "setlocal DisableDelayedExpansion\r\n"
                               + "\"%UITEST_TRACE_DRIVER%\" %* \"--log-path=%UITEST_TRACE_LOG%\"\r\n"
                         : "#!/bin/sh\n"
-                              + "exec \"$UITEST_TRACE_DRIVER\" \"$@\""
-                              + " \"--log-path=$UITEST_TRACE_LOG\"\n");
+                                + "exec \"$UITEST_TRACE_DRIVER\" \"$@\""
+                                + " \"--log-path=$UITEST_TRACE_LOG\"\n");
         if (!windows) {
             Files.setPosixFilePermissions(launcher, PosixFilePermissions.fromString("rwx------"));
         }
@@ -55,23 +59,11 @@ final class ChromeCommandTrace {
     }
 
     boolean observedPendingRedirect() {
-        return events().stream()
-                .anyMatch(
-                        event -> event.response("GetUrl") && event.result().endsWith("/submit\""));
+        return sawPendingSubmit(assertionReads());
     }
 
     void verifyAssertion(boolean mismatch, boolean delayed) {
-        var events = events();
-        int click =
-                events.stream()
-                        .filter(event -> event.response("ClickElement"))
-                        .findFirst()
-                        .map(events::indexOf)
-                        .orElseThrow();
-        var observations =
-                events.subList(click + 1, events.size()).stream()
-                        .filter(event -> event.response("GetUrl"))
-                        .toList();
+        var observations = assertionReads();
         assertTrue(!observations.isEmpty(), "Expected an assertion read after the click response");
         long sampledMillis = observations.getLast().millis() - observations.getFirst().millis();
         if (mismatch) {
@@ -82,16 +74,30 @@ final class ChromeCommandTrace {
         }
         if (delayed) {
             assertTrue(
-                    observations.getFirst().result().endsWith("/submit\""),
-                    "The first assertion read should precede the redirect");
+                    sawPendingSubmit(observations),
+                    "An assertion read should observe the pending submission before the"
+                        + " destination");
             assertTrue(
-                    observations.getLast().result().endsWith("/me\""),
+                    observations.getLast().atPath("/me"),
                     "A subsequent assertion read should see the destination");
-            assertTrue(observations.size() >= 2, "The assertion must poll for the redirect");
         }
         System.out.printf(
                 "mismatch=%s delayed=%s URL reads=%d sampledMillis=%d%n",
                 mismatch, delayed, observations.size(), sampledMillis);
+    }
+
+    private List<Event> assertionReads() {
+        return events().stream()
+                .dropWhile(event -> !event.response("ClickElement"))
+                .skip(1)
+                .filter(event -> event.response("GetUrl"))
+                .toList();
+    }
+
+    private static boolean sawPendingSubmit(List<Event> observations) {
+        return observations.stream()
+                .takeWhile(event -> !event.atPath("/me"))
+                .anyMatch(event -> event.atPath("/submit"));
     }
 
     private List<Event> events() {

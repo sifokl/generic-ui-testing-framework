@@ -1,13 +1,10 @@
 package org.uitest.yaml;
 
 import static org.uitest.core.application.Diagnostic.Reason.BYTE_LIMIT;
-import static org.uitest.core.application.Diagnostic.Reason.CODE_POINT_LIMIT;
 import static org.uitest.core.application.Diagnostic.Reason.FILE_UNAVAILABLE;
 import static org.uitest.core.application.Diagnostic.Reason.INTERNAL_FAULT;
 import static org.uitest.core.application.Diagnostic.Reason.MALFORMED_YAML;
 
-import org.snakeyaml.engine.v2.exceptions.MarkedYamlEngineException;
-import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
 import org.uitest.core.application.DefinitionLoader;
 import org.uitest.core.application.Diagnostic;
 import org.uitest.core.application.DiagnosticContext;
@@ -29,7 +26,12 @@ public final class YamlDefinitionLoader implements DefinitionLoader {
     private static final int LIMIT = 1048576;
     private static final DiagnosticContext SOURCE =
             new DiagnosticContext(true, null, null, null, null, null, null, null);
-    private final SchemaValidator schema = new SchemaValidator();
+    private static final SchemaValidator BUNDLED_SCHEMA =
+            new SchemaValidator(
+                    () ->
+                            YamlDefinitionLoader.class.getResourceAsStream(
+                                    "/schema/0.1/test-definition.schema.json"));
+    private final SchemaValidator schema;
     private final Path authorizedRoot;
 
     public YamlDefinitionLoader() {
@@ -37,54 +39,54 @@ public final class YamlDefinitionLoader implements DefinitionLoader {
     }
 
     public YamlDefinitionLoader(Path authorizedRoot) {
+        this(authorizedRoot, BUNDLED_SCHEMA);
+    }
+
+    YamlDefinitionLoader(Path authorizedRoot, SchemaValidator schema) {
         this.authorizedRoot = authorizedRoot;
+        this.schema = schema;
     }
 
     public TestDefinition load(Path file) throws Failure {
+        byte[] bytes;
         try {
             Path target = file.toRealPath();
             if (authorizedRoot != null && !target.startsWith(authorizedRoot.toRealPath()))
                 throw failure(FILE_UNAVAILABLE, SOURCE);
-            if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS))
-                throw failure(FILE_UNAVAILABLE, SOURCE);
-            byte[] bytes;
+            if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)
+                    || !Files.isReadable(target)) throw failure(FILE_UNAVAILABLE, SOURCE);
             try (var in = openResolved(target)) {
                 bytes = in.readNBytes(LIMIT + 1);
             }
-            if (bytes.length > LIMIT) throw failure(BYTE_LIMIT, SOURCE);
+        } catch (IOException | SecurityException unavailable) {
+            throw failure(FILE_UNAVAILABLE, SOURCE);
+        }
+        if (bytes.length > LIMIT) throw failure(BYTE_LIMIT, SOURCE);
+        try {
+            schema.requireAvailable();
             String text =
                     StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
             if (text.startsWith("\uFEFF")) text = text.substring(1);
-            if (text.codePointCount(0, text.length()) > LIMIT)
-                throw failure(CODE_POINT_LIMIT, SOURCE);
             var reader = new YamlEventReader(text);
             var root = reader.read();
             schema.validate(root, reader);
             return new SemanticValidator().map(root, reader);
-        } catch (MarkedYamlEngineException invalid) {
-            var pos =
-                    invalid.getProblemMark()
-                            .map(
-                                    m ->
-                                            new DiagnosticContext.SourcePosition(
-                                                    m.getLine() + 1, m.getColumn() + 1))
-                            .orElse(null);
-            throw failure(
-                    MALFORMED_YAML,
-                    new DiagnosticContext(true, null, null, null, null, pos, null, null));
-        } catch (CharacterCodingException | YamlEngineException invalid) {
+        } catch (CharacterCodingException invalid) {
             throw failure(MALFORMED_YAML, SOURCE);
-        } catch (IOException | SecurityException unavailable) {
-            throw failure(FILE_UNAVAILABLE, SOURCE);
         } catch (RuntimeException defect) {
-            throw failure(INTERNAL_FAULT, SOURCE);
+            throw failure(INTERNAL_FAULT, SOURCE, defect);
         }
     }
 
     static Failure failure(Diagnostic.Reason reason, DiagnosticContext where) {
+        return failure(reason, where, null);
+    }
+
+    private static Failure failure(
+            Diagnostic.Reason reason, DiagnosticContext where, Throwable cause) {
         var diagnostic = new Diagnostic(reason, where);
         return new Failure(
-                new ExecutionResult(diagnostic.category().outcome(), List.of(diagnostic)), null);
+                new ExecutionResult(diagnostic.category().outcome(), List.of(diagnostic)), cause);
     }
 
     private static java.io.InputStream openResolved(Path path) throws IOException {
